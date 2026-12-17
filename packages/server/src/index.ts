@@ -15,6 +15,7 @@ import { adminRoutes } from "./admin.js";
 import { publicApiRoutes } from "./publicApi.js";
 import { createTunnelApi, TUNNEL_API_PORT } from "./tunnelApi.js";
 import { startCloudflareTunnel, type CloudflareTunnel } from "./cloudflareTunnel.js";
+import { startOptionalService } from "./optionalService.js";
 
 const app = Fastify({ logger: true });
 let tunnelApi: ReturnType<typeof createTunnelApi> | undefined;
@@ -113,19 +114,28 @@ const start = async () => {
   try {
     await pruneAuditLogs();
     await app.listen({ port: env.PORT, host: "0.0.0.0" });
-    if (env.CLOUDFLARE_TUNNEL_ENABLED) {
-      tunnelApi = createTunnelApi(publicApiRoutes, app.log);
-      await tunnelApi.listen({ port: TUNNEL_API_PORT, host: "127.0.0.1" });
-      tunnelProcess = await startCloudflareTunnel(env.CLOUDFLARE_TUNNEL_TOKEN, {
-        info: (message) => app.log.info(message),
-        error: (message) => app.log.error(message)
-      });
-    }
   } catch (err) {
     app.log.error(err);
     await closeHaConnections();
     await app.close();
     process.exit(1);
+  }
+  if (env.CLOUDFLARE_TUNNEL_ENABLED) {
+    tunnelProcess = await startOptionalService(
+      async () => {
+        tunnelApi = createTunnelApi(publicApiRoutes, app.log);
+        await tunnelApi.listen({ port: TUNNEL_API_PORT, host: "127.0.0.1" });
+        return startCloudflareTunnel(env.CLOUDFLARE_TUNNEL_TOKEN, {
+          info: (message) => app.log.info(message),
+          error: (message) => app.log.error(message)
+        });
+      },
+      async () => {
+        await tunnelApi?.close();
+        tunnelApi = undefined;
+      },
+      (phase) => app.log.error(`cloudflare_tunnel_${phase}`)
+    );
   }
 };
 
