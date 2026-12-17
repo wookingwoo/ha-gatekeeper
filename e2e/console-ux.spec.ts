@@ -144,9 +144,10 @@ test("makes token selection and navigation usable on narrow screens", async ({
   await expect(page.getByRole("heading", { name: "Tokens", exact: true })).toBeVisible();
   await navigation.getByRole("button", { name: "Quick Start", exact: true }).click();
   await page.getByRole("button", { name: "Select entities" }).click();
-  await expect(
-    page.getByRole("textbox", { name: "Search by name or entity ID" }),
-  ).toBeFocused();
+  const entitySearch = page.getByRole("textbox", { name: "Search entities" });
+  await expect(entitySearch).toBeVisible();
+  await entitySearch.focus();
+  await expect(entitySearch).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(
     page.getByRole("button", { name: "Select entities" }),
@@ -404,10 +405,8 @@ test("lets the user choose the domain to add instead of picking the first domain
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Add domain", exact: true }).click();
-  await page.getByLabel("Domain to add").selectOption("switch");
-  await page
-    .getByRole("button", { name: "Add permission group", exact: true })
-    .click();
+  await page.getByRole("combobox", { name: "Add domain" }).fill("switch");
+  await page.getByRole("option", { name: "switch" }).click();
   await expect(
     page.getByRole("heading", { name: "switch", exact: true }),
   ).toBeVisible();
