@@ -2,10 +2,12 @@ import { useState } from "react";
 import type {
   Client,
   HaEntity,
+  HaLabel,
   HaServiceCatalog,
   TokenPermission,
 } from "../api";
 import { DomainPermissionEditor } from "../components/DomainPermissionEditor";
+import { AccessReportDialog } from "../components/AccessReportDialog";
 import { Icon } from "../components/Icon";
 import { PageHeading } from "../components/PageHeading";
 import { CopyButton } from "../components/CopyButton";
@@ -29,6 +31,8 @@ import {
 type TokensPageProps = {
   clients: Client[];
   entities: HaEntity[];
+  labels: HaLabel[];
+  labelsAvailable: boolean;
   services: HaServiceCatalog[];
   issuedKey: string | null;
   isLoading: boolean;
@@ -55,6 +59,8 @@ function summarizeClient(client: Client): string {
 export function TokensPage({
   clients,
   entities,
+  labels,
+  labelsAvailable,
   services,
   issuedKey,
   isLoading,
@@ -69,6 +75,7 @@ export function TokensPage({
   onSavePermissions,
 }: TokensPageProps) {
   const [editingClientId, setEditingClientId] = useState<string | null>(null);
+  const [reportClient, setReportClient] = useState<Client | null>(null);
   const [draftGroups, setDraftGroups] = useState<PermissionGroup[]>([]);
   const [bundleBaseUrl, setBundleBaseUrl] = useState(() =>
     getDefaultGatekeeperBaseUrl(),
@@ -286,6 +293,13 @@ export function TokensPage({
                       <Button
                         size="sm"
                         variant="secondary"
+                        onClick={() => setReportClient(client)}
+                      >
+                        Report
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="secondary"
                         aria-label={`Download bundle for ${client.name}`}
                         onClick={() => handleDownloadBundle(client)}
                       >
@@ -362,6 +376,8 @@ export function TokensPage({
                         groups={draftGroups}
                         onChange={setDraftGroups}
                         entities={entities}
+                        labels={labels}
+                        labelsAvailable={labelsAvailable}
                         services={services}
                         disabled={isMutating || !canEditPermissions}
                       />
@@ -426,6 +442,10 @@ export function TokensPage({
           </p>
         </CardContent>
       </Card>
+      <AccessReportDialog
+        client={reportClient}
+        onClose={() => setReportClient(null)}
+      />
     </div>
   );
 }

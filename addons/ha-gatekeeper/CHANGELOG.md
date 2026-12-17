@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Added registry-backed entity search with text/wildcard, domain, and label filters; selected matches remain concrete entity IDs.
+- Added cross-domain selection for state reads and service control, with shared-service review and per-domain inspection, exclusion, and clear actions.
+- Excluded read-only domains from service-control groups and added previews for zero-entity domains with explicitly selected entity-less services.
+- Empty or incomplete permission groups are ignored when saving and can be removed from the editor.
+- Added an access report showing the effective per-domain service/entity matrix, state reads, and explicitly allowed entity-less services.
+- Rejected wildcard and non-canonical entity IDs in permission rules; existing invalid rows are ignored until permissions are edited and saved again.
+
 ## 0.3.0
 
 - Redesigned the admin console while keeping the original slate-and-teal light and dark themes and

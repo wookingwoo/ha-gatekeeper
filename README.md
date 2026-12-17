@@ -30,6 +30,16 @@ The screenshots use demonstration entities and tokens.
 [Mobile setup](docs/assets/screenshot-mobile-setup.png) ·
 [Mobile activity](docs/assets/screenshot-mobile-activity.png)
 
+![Basic entity filtering by text and label](docs/assets/screenshot-basic-entity-filter.png)
+
+![Cross-domain selection with service control](docs/assets/screenshot-cross-domain-control.png)
+
+![Previewing a domain with no entities](docs/assets/screenshot-empty-domain.png)
+
+[Entity selection in dark mode](docs/assets/screenshot-entity-dark.png)
+
+![Token access report showing service permissions by entity](docs/assets/screenshot-access-report.png)
+
 ## Home Assistant Add-on
 
 HA Gatekeeper can be installed as a custom Home Assistant add-on by adding this repository URL to the Home Assistant add-on store:
@@ -99,15 +109,24 @@ npm run e2e
 ```
 
 The e2e suite expects the local admin password from `E2E_ADMIN_PASSWORD`, or
-`change-this-password` when the variable is not set.
+`change-this-password` when the variable is not set. Screenshot generation is optional:
+`npm run e2e:screenshots` regenerates the documented entity-selection screenshots using demonstration data.
 
 ## Admin Workflow
 
 1. Log in to the admin dashboard.
 1. Use Quick Start to create a token.
-1. Select the exact Home Assistant entities and services the token can use.
-1. Share only the generated gatekeeper bearer token with the caller.
+1. Filter entities by text, `*`/`?` patterns, domain, or Home Assistant labels.
+1. Use **Find entities across domains** to select entities for state reads or service control. Existing domain groups retain their services; choose services for new groups.
+1. Review the exact entities and services before issuing the token. **Select all** adds only current matches as concrete entity IDs; future entities are not included automatically.
+1. Share only the generated Gatekeeper bearer token with the caller.
 1. Edit, rotate, disable, or delete the token later from the Tokens view.
+
+Entity labels and inherited device/area labels filter the picker only; they are not permission grants or Home Assistant targets. Exact entity selection remains available when the registry WebSocket is unavailable, while label filtering is disabled.
+
+Cross-domain review supports selected-only views and per-domain inspection, exclusion, and clearing. Service control applies selected services to each selected entity in that domain. Read-only domains are not added as service-control groups, and empty or incomplete groups are ignored when saving.
+
+For services that intentionally need no entity target, preview a domain with no entities and explicitly select the services to allow. The Tokens access report shows the effective service/entity matrix, state reads, and entity-less services.
 
 Each token has its own permission rules. For example, one token can allow `light.turn_on` and `light.turn_off` for `light.living_room`, allow `fan.turn_on` and `fan.turn_off` for `fan.bathroom`, and allow state reads for `binary_sensor.window`.
 
